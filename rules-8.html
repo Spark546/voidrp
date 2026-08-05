@@ -1,0 +1,82 @@
+﻿<!DOCTYPE html>
+<!-- =====================================================================
+     VOID RP — صفحة قسم
+     كل صفحات الأقسام متطابقة تمامًا، والفرق الوحيد بينها هو قيمة
+     data-section في وسم <body> بالأسفل.
+     العنوان والأنظمة والمواد كلها تُبنى تلقائيًا من ملف data.js،
+     فلا تكتب أي نص قانوني داخل هذا الملف.
+     ===================================================================== -->
+<html lang="ar" dir="rtl">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0">
+  <title>VOID RP</title>
+
+  <!-- الخطوط العربية -->
+  <link rel="preconnect" href="https://fonts.googleapis.com">
+  <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+  <link href="https://fonts.googleapis.com/css2?family=Cairo:wght@400;700;800;900&family=Tajawal:wght@300;400;500;700&display=swap" rel="stylesheet">
+
+  <link rel="stylesheet" href="style.css">
+  <link rel="icon" href="assets/logo.png" type="image/png">
+</head>
+
+<!-- ↓↓↓ معرّف القسم: غيّره فقط عند إنشاء صفحة جديدة ↓↓↓ -->
+<body data-section="police">
+
+  <!-- طبقة الجزيئات المتحركة -->
+  <canvas id="particles"></canvas>
+
+  <!-- ============ الهيدر: نفس شعار الصفحة الرئيسية ============ -->
+  <header class="site-header">
+    <a class="logo" href="index.html">
+      <!-- يستخدم الشعار المتحرك assets/logo.gif إن وُجد، وإلا الصورة الثابتة -->
+      <img class="logo-img" src="assets/logo.gif" alt="VOID RP"
+           onerror="this.onerror=null; this.src='assets/logo.png';">
+      <span class="logo-line"></span>
+    </a>
+  </header>
+
+  <main class="container">
+
+    <!-- ============ زر الرجوع للرئيسية ============ -->
+    <div class="back-bar">
+      <a class="btn" href="index.html">
+        <svg viewBox="0 0 24 24"><path d="m10 18 6-6-6-6v12Z"/></svg>
+        رجوع للرئيسية
+      </a>
+    </div>
+
+    <!-- ============ عنوان القسم داخل إطار مزخرف ============ -->
+    <section class="section-frame">
+      <span class="corner tl"></span>
+      <span class="corner tr"></span>
+      <span class="corner bl"></span>
+      <span class="corner br"></span>
+      <h1 id="section-title"></h1>
+      <p id="section-desc"></p>
+    </section>
+
+    <!-- ============ فهرس الأنظمة (يظهر تلقائيًا عند وجود أكثر من نظام) ============ -->
+    <nav id="group-nav" class="group-nav" hidden></nav>
+
+    <!-- ============ البحث داخل مواد القسم ============ -->
+    <div class="search-wrap">
+      <input id="search" class="search-input" type="search" placeholder="ابحث داخل مواد هذا القسم...">
+    </div>
+
+    <!-- ============ المحتوى (يملؤه app.js من data.js) ============ -->
+    <div id="content"></div>
+    <p id="no-results" class="no-results" hidden>لا توجد نتائج مطابقة لبحثك.</p>
+
+    <!-- ============ التذييل ============ -->
+    <footer class="site-footer">
+      جميع الحقوق محفوظة © VOID RP
+    </footer>
+
+  </main>
+
+  <script src="data.js"></script>
+  <script src="app.js"></script>
+</body>
+</html>

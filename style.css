@@ -1,0 +1,720 @@
+/* =====================================================================
+   VOID RP — ملف التصميم الرئيسي
+   ---------------------------------------------------------------------
+   التنظيم:
+   1) المتغيرات (غيّر الألوان من هنا فقط)
+   2) إعدادات عامة وخلفية الصفحة
+   3) طبقة الجزيئات المتحركة
+   4) الهيدر والشعار
+   5) الصفحة الرئيسية: العنوان + شبكة البطاقات
+   6) صفحات الأقسام: الإطار المزخرف + قائمة المواد
+   7) الأزرار (رجوع / الديسكورد الثابت)
+   8) التذييل
+   9) التجاوب مع الشاشات الصغيرة
+   ===================================================================== */
+
+
+/* =====================================================================
+   1) المتغيرات — كل ألوان وقياسات الموقع في مكان واحد
+   ===================================================================== */
+:root {
+  /* الخلفية: تدرج أزرق كحلي داكن جدًا */
+  --bg-dark:        #050b18;
+  --bg-light:       #0d1b33;
+
+  /* الأزرق الجليدي المتوهج (اللون المميز للموقع) */
+  --glow:           #4fc3f7;
+  --glow-soft:      #7ecbff;
+  --silver:         #c8d6e5;
+
+  /* النصوص */
+  --text:           #ffffff;   /* نص الشرح العادي */
+  --text-dim:       #9fb3c8;   /* نص ثانوي باهت */
+  --heading:        #e8f4ff;   /* العناوين */
+
+  /* أسطح العناصر الزجاجية */
+  --glass:          rgba(255, 255, 255, .04);
+  --glass-strong:   rgba(255, 255, 255, .07);
+  --border:         rgba(126, 203, 255, .22);
+  --border-strong:  rgba(126, 203, 255, .55);
+
+  /* الظلال والتوهج */
+  --shadow:         0 10px 40px rgba(0, 0, 0, .55);
+  --shadow-glow:    0 0 28px rgba(79, 195, 247, .35);
+  --shadow-glow-lg: 0 0 55px rgba(79, 195, 247, .5);
+
+  /* الأشكال */
+  --radius:         18px;
+  --radius-sm:      12px;
+
+  /* الخطوط */
+  --font-title:     "Cairo", system-ui, sans-serif;   /* العناوين: سميك */
+  --font-body:      "Tajawal", system-ui, sans-serif; /* النصوص: أرفع */
+
+  /* عرض المحتوى الأقصى */
+  --container:      1180px;
+}
+
+
+/* =====================================================================
+   2) إعدادات عامة وخلفية الصفحة
+   ===================================================================== */
+* { margin: 0; padding: 0; box-sizing: border-box; }
+
+html { scroll-behavior: smooth; }
+
+body {
+  font-family: var(--font-body);
+  color: var(--text);
+  background: var(--bg-dark);
+  min-height: 100vh;
+  line-height: 1.9;
+  overflow-x: hidden;
+  /* مسافة سفلية حتى لا يغطي زر الديسكورد الثابت آخر المحتوى */
+  padding-bottom: 120px;
+}
+
+/* التدرج الكحلي + التوهج الأزرق الدائري في المنتصف (ثابت خلف كل شيء) */
+body::before {
+  content: "";
+  position: fixed;
+  inset: 0;
+  z-index: -2;
+  background:
+    radial-gradient(900px 620px at 50% 8%,  rgba(79, 195, 247, .16), transparent 70%),
+    radial-gradient(700px 520px at 50% 62%, rgba(126, 203, 255, .10), transparent 72%),
+    linear-gradient(180deg, var(--bg-dark) 0%, var(--bg-light) 55%, var(--bg-dark) 100%);
+}
+
+/* شبكة خفيفة جدًا تعطي إحساس العمق */
+body::after {
+  content: "";
+  position: fixed;
+  inset: 0;
+  z-index: -2;
+  opacity: .25;
+  background-image:
+    linear-gradient(rgba(126, 203, 255, .04) 1px, transparent 1px),
+    linear-gradient(90deg, rgba(126, 203, 255, .04) 1px, transparent 1px);
+  background-size: 60px 60px;
+  mask-image: radial-gradient(circle at 50% 30%, #000 0%, transparent 75%);
+  -webkit-mask-image: radial-gradient(circle at 50% 30%, #000 0%, transparent 75%);
+}
+
+.container {
+  width: 100%;
+  max-width: var(--container);
+  margin: 0 auto;
+  padding: 0 20px;
+}
+
+::selection { background: rgba(79, 195, 247, .3); color: #fff; }
+
+/* شكل شريط التمرير */
+::-webkit-scrollbar { width: 10px; }
+::-webkit-scrollbar-track { background: var(--bg-dark); }
+::-webkit-scrollbar-thumb {
+  background: linear-gradient(var(--glow), #1b4f77);
+  border-radius: 10px;
+}
+
+
+/* =====================================================================
+   3) طبقة الجزيئات المتحركة (يرسمها app.js على canvas)
+   ===================================================================== */
+#particles {
+  position: fixed;
+  inset: 0;
+  z-index: -1;
+  pointer-events: none; /* حتى لا تعطل الضغط على العناصر */
+}
+
+
+/* =====================================================================
+   4) الهيدر والشعار
+   ===================================================================== */
+.site-header {
+  padding: 18px 0 10px;
+  text-align: center;
+}
+
+.logo {
+  display: inline-flex;
+  flex-direction: column;
+  align-items: center;
+  gap: 6px;
+  text-decoration: none;
+}
+
+/* صورة الشعار (assets/logo.png) — لتغيير حجمه عدّل قيمة width */
+.logo-img {
+  width: clamp(190px, 30vw, 300px);
+  height: auto;
+  display: block;
+  animation: logoGlow 4s ease-in-out infinite;
+}
+
+@keyframes logoGlow {
+  0%, 100% { filter: drop-shadow(0 0 18px rgba(79, 195, 247, .45)); }
+  50%      { filter: drop-shadow(0 0 34px rgba(79, 195, 247, .75)); }
+}
+
+/* في صفحات الأقسام يصغر الشعار لإفساح المجال للمحتوى */
+body[data-section] .logo-img { width: clamp(130px, 20vw, 190px); }
+
+/* نص بديل للشعار في حال لم تُستخدم الصورة */
+.logo-mark {
+  font-family: var(--font-title);
+  font-weight: 900;
+  font-size: clamp(30px, 6vw, 52px);
+  letter-spacing: 6px;
+  color: var(--heading);
+  /* توهج النص الأزرق الجليدي */
+  text-shadow:
+    0 0 12px rgba(79, 195, 247, .75),
+    0 0 38px rgba(79, 195, 247, .35);
+  animation: logoPulse 4s ease-in-out infinite;
+}
+
+/* الخط الفاصل المتوهج تحت الشعار */
+.logo-line {
+  width: min(340px, 70vw);
+  height: 2px;
+  background: linear-gradient(90deg, transparent, var(--glow), var(--silver), var(--glow), transparent);
+  box-shadow: 0 0 14px rgba(79, 195, 247, .7);
+  border-radius: 2px;
+}
+
+.logo-sub {
+  font-size: 13px;
+  letter-spacing: 4px;
+  color: var(--text-dim);
+}
+
+@keyframes logoPulse {
+  0%, 100% { text-shadow: 0 0 12px rgba(79,195,247,.75), 0 0 38px rgba(79,195,247,.35); }
+  50%      { text-shadow: 0 0 20px rgba(79,195,247,.95), 0 0 60px rgba(79,195,247,.55); }
+}
+
+
+/* =====================================================================
+   5) الصفحة الرئيسية — العنوان الرئيسي وشبكة البطاقات
+   ===================================================================== */
+.page-title {
+  text-align: center;
+  margin: 48px 0 10px;
+  font-family: var(--font-title);
+  font-weight: 900;
+  font-size: clamp(28px, 5.5vw, 46px);
+  color: var(--heading);
+  text-shadow: 0 0 26px rgba(79, 195, 247, .4);
+}
+
+.page-desc {
+  text-align: center;
+  color: var(--text-dim);
+  max-width: 640px;
+  margin: 0 auto 46px;
+  font-size: 16px;
+}
+
+/* الشبكة المتجاوبة: تتوزع تلقائيًا حسب عرض الشاشة */
+.cards-grid {
+  display: grid;
+  grid-template-columns: repeat(auto-fit, minmax(290px, 1fr));
+  gap: 26px;
+  margin-bottom: 60px;
+}
+
+/* --- البطاقة --- */
+.card {
+  position: relative;
+  padding: 32px 26px 26px;
+  border-radius: var(--radius);
+  background:
+    linear-gradient(160deg, var(--glass-strong), rgba(255, 255, 255, .015));
+  border: 1px solid var(--border);
+  box-shadow: var(--shadow);
+  backdrop-filter: blur(10px);
+  -webkit-backdrop-filter: blur(10px);
+  text-align: center;
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+  gap: 14px;
+  transition: transform .35s ease, box-shadow .35s ease, border-color .35s ease;
+  overflow: hidden;
+}
+
+/* لمعة متحركة تمر فوق البطاقة عند التحويم */
+.card::before {
+  content: "";
+  position: absolute;
+  inset: 0;
+  background: linear-gradient(115deg, transparent 40%, rgba(126, 203, 255, .13) 50%, transparent 60%);
+  transform: translateX(-120%);
+  transition: transform .8s ease;
+}
+
+.card:hover {
+  transform: translateY(-8px);
+  border-color: var(--border-strong);
+  box-shadow: var(--shadow), var(--shadow-glow-lg);
+}
+
+.card:hover::before { transform: translateX(120%); }
+
+/* أيقونة البطاقة داخل دائرة متوهجة */
+.card-icon {
+  width: 64px;
+  height: 64px;
+  display: grid;
+  place-items: center;
+  border-radius: 50%;
+  background: radial-gradient(circle, rgba(79, 195, 247, .22), transparent 70%);
+  border: 1px solid var(--border);
+  box-shadow: inset 0 0 18px rgba(79, 195, 247, .25);
+}
+
+.card-icon svg { width: 30px; height: 30px; fill: var(--glow-soft); }
+
+/* شعارات الجهات الرسمية داخل البطاقات */
+.card-icon.has-logo {
+  width: 92px;
+  height: 92px;
+  padding: 8px;
+  background: radial-gradient(circle, rgba(126, 203, 255, .16), transparent 72%);
+  box-shadow: inset 0 0 20px rgba(79, 195, 247, .18), 0 0 18px rgba(79, 195, 247, .16);
+}
+
+.card-icon img {
+  width: 100%;
+  height: 100%;
+  object-fit: contain;
+  display: block;
+  filter: drop-shadow(0 0 8px rgba(126, 203, 255, .3));
+}
+
+.card-title {
+  font-family: var(--font-title);
+  font-weight: 800;
+  font-size: 22px;
+  color: var(--heading);
+}
+
+.card-sub {
+  font-size: 14px;
+  color: var(--text-dim);
+  min-height: 52px;
+}
+
+/* عدّاد المواد داخل البطاقة */
+.card-count {
+  font-size: 12.5px;
+  color: var(--glow-soft);
+  border: 1px solid var(--border);
+  border-radius: 999px;
+  padding: 2px 14px;
+  background: rgba(79, 195, 247, .07);
+}
+
+
+/* =====================================================================
+   6) صفحات الأقسام — الإطار المزخرف وقائمة المواد
+   ===================================================================== */
+
+/* --- إطار عنوان القسم (بنفس أسلوب الشعار) --- */
+.section-frame {
+  position: relative;
+  margin: 34px auto 46px;
+  padding: 34px 30px;
+  max-width: 780px;
+  text-align: center;
+  border-radius: var(--radius);
+  background: linear-gradient(160deg, var(--glass-strong), transparent);
+  border: 1px solid var(--border-strong);
+  box-shadow: var(--shadow), var(--shadow-glow);
+  backdrop-filter: blur(10px);
+  -webkit-backdrop-filter: blur(10px);
+}
+
+/* زوايا مزخرفة على الإطار */
+.section-frame .corner {
+  position: absolute;
+  width: 22px;
+  height: 22px;
+  border: 2px solid var(--glow);
+  box-shadow: 0 0 12px rgba(79, 195, 247, .8);
+}
+.section-frame .corner.tl { top: -1px; right: -1px; border-left: 0;  border-bottom: 0; border-radius: 0 var(--radius) 0 0; }
+.section-frame .corner.tr { top: -1px; left:  -1px; border-right: 0; border-bottom: 0; border-radius: var(--radius) 0 0 0; }
+.section-frame .corner.bl { bottom: -1px; right: -1px; border-left: 0;  border-top: 0; border-radius: 0 0 var(--radius) 0; }
+.section-frame .corner.br { bottom: -1px; left:  -1px; border-right: 0; border-top: 0; border-radius: 0 0 0 var(--radius); }
+
+/* شعار الجهة داخل عنوان صفحة القسم */
+.section-logo {
+  width: clamp(105px, 18vw, 155px);
+  height: auto;
+  max-height: 150px;
+  object-fit: contain;
+  display: block;
+  margin: 0 auto 14px;
+  filter: drop-shadow(0 0 16px rgba(79, 195, 247, .35));
+}
+
+.section-frame h1 {
+  font-family: var(--font-title);
+  font-weight: 900;
+  font-size: clamp(26px, 5vw, 40px);
+  color: var(--heading);
+  text-shadow: 0 0 18px rgba(79, 195, 247, .6);
+  margin-bottom: 8px;
+}
+
+.section-frame p { color: var(--text-dim); font-size: 15px; }
+
+/* --- فهرس الأنظمة الفرعية (شرائح قابلة للضغط) --- */
+.group-nav {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 10px;
+  justify-content: center;
+  max-width: 900px;
+  margin: 0 auto 30px;
+}
+
+.chip {
+  font-size: 13.5px;
+  color: var(--silver);
+  text-decoration: none;
+  padding: 6px 16px;
+  border-radius: 999px;
+  background: var(--glass);
+  border: 1px solid var(--border);
+  transition: all .25s ease;
+}
+
+.chip:hover {
+  color: #fff;
+  border-color: var(--glow);
+  background: rgba(79, 195, 247, .12);
+  box-shadow: 0 0 16px rgba(79, 195, 247, .3);
+}
+
+/* --- خانة البحث --- */
+.search-wrap {
+  max-width: 900px;
+  margin: 0 auto 26px;
+}
+
+.search-input {
+  width: 100%;
+  padding: 13px 20px;
+  border-radius: 999px;
+  font-family: var(--font-body);
+  font-size: 15px;
+  color: var(--text);
+  background: var(--glass);
+  border: 1px solid rgba(200, 214, 229, .3);
+  outline: none;
+  transition: all .3s ease;
+}
+
+.search-input::placeholder { color: var(--text-dim); }
+
+.search-input:focus {
+  border-color: var(--glow);
+  box-shadow: var(--shadow-glow);
+}
+
+.no-results {
+  text-align: center;
+  color: var(--text-dim);
+  padding: 30px 0;
+}
+
+/* --- عنوان النظام الفرعي --- */
+.group { margin-bottom: 18px; scroll-margin-top: 20px; }
+
+.group-title {
+  max-width: 900px;
+  margin: 44px auto 6px;
+  display: flex;
+  align-items: center;
+  gap: 14px;
+  font-family: var(--font-title);
+  font-weight: 800;
+  font-size: clamp(19px, 3vw, 24px);
+  color: var(--heading);
+}
+
+.group-title span {
+  padding: 4px 20px;
+  border-radius: 999px;
+  background: rgba(79, 195, 247, .1);
+  border: 1px solid var(--border-strong);
+  box-shadow: 0 0 22px rgba(79, 195, 247, .22);
+  white-space: nowrap;
+}
+
+/* الخط المتوهج الممتد بعد اسم النظام */
+.group-title::after {
+  content: "";
+  flex: 1;
+  height: 1px;
+  background: linear-gradient(90deg, var(--glow), transparent);
+  box-shadow: 0 0 10px rgba(79, 195, 247, .5);
+}
+
+/* --- قائمة المواد --- */
+.articles {
+  max-width: 900px;
+  margin: 0 auto;
+  list-style: none;
+}
+
+.article {
+  padding: 26px 4px 26px 4px;
+  /* الفاصل البصري الخفيف بين كل مادة والتي تليها */
+  border-bottom: 1px solid rgba(126, 203, 255, .14);
+}
+
+.article:last-child { border-bottom: 0; }
+
+/* رقم المادة + نصها الأساسي: فضي/سماوي فاتح متوهج */
+.article-head {
+  font-family: var(--font-title);
+  font-weight: 700;
+  font-size: clamp(17px, 2.6vw, 20px);
+  color: var(--glow-soft);
+  text-shadow: 0 0 14px rgba(79, 195, 247, .45);
+  margin-bottom: 10px;
+  display: flex;
+  gap: 10px;
+  align-items: flex-start;
+}
+
+/* شارة الرقم "المادة رقم 1" */
+.article-num {
+  flex-shrink: 0;
+  font-size: 13.5px;
+  color: var(--silver);
+  background: rgba(79, 195, 247, .09);
+  border: 1px solid var(--border);
+  border-radius: 999px;
+  padding: 3px 14px;
+  text-shadow: none;
+  white-space: nowrap;
+  margin-top: 3px;
+}
+
+/* شرح المادة: أبيض عادي */
+.article-desc {
+  color: var(--text);
+  font-size: 15.5px;
+  font-weight: 300;
+  opacity: .92;
+  border-right: 2px solid rgba(126, 203, 255, .18);
+  padding-right: 14px;
+}
+
+/* قائمة النقاط داخل المادة */
+.article-lines {
+  margin: 12px 14px 0 0;
+  padding: 0;
+  list-style: none;
+  display: grid;
+  gap: 8px;
+}
+
+.article-lines li {
+  position: relative;
+  padding-right: 20px;
+  font-size: 15px;
+  font-weight: 300;
+  color: var(--text);
+  opacity: .9;
+}
+
+/* النقطة المتوهجة قبل كل سطر */
+.article-lines li::before {
+  content: "";
+  position: absolute;
+  right: 4px;
+  top: 13px;
+  width: 6px;
+  height: 6px;
+  border-radius: 50%;
+  background: var(--glow);
+  box-shadow: 0 0 8px var(--glow);
+}
+
+/* جدول من عمودين (الرتب والصلاحيات / المخالفات والعقوبات) */
+.pairs {
+  margin-top: 14px;
+  display: grid;
+  gap: 8px;
+}
+
+.pair {
+  display: flex;
+  gap: 14px;
+  align-items: flex-start;
+  padding: 10px 14px;
+  border-radius: var(--radius-sm);
+  background: rgba(255, 255, 255, .03);
+  border: 1px solid rgba(126, 203, 255, .12);
+  transition: all .25s ease;
+}
+
+.pair:hover {
+  border-color: var(--border-strong);
+  background: rgba(79, 195, 247, .07);
+}
+
+/* العمود الأول: المفتاح (الرتبة أو اسم المخالفة) */
+.pair-key {
+  flex: 0 0 auto;
+  min-width: 150px;
+  font-family: var(--font-title);
+  font-weight: 700;
+  font-size: 14.5px;
+  color: var(--glow-soft);
+}
+
+/* العمود الثاني: القيمة (الصلاحية أو العقوبة) */
+.pair-val {
+  font-size: 14.5px;
+  font-weight: 300;
+  color: var(--text);
+  opacity: .92;
+  line-height: 1.8;
+}
+
+/* ملاحظة مميزة أسفل المادة */
+.article-note {
+  margin-top: 12px;
+  padding: 10px 14px;
+  border-radius: var(--radius-sm);
+  font-size: 14.5px;
+  color: #d8ecff;
+  background: rgba(79, 195, 247, .08);
+  border-right: 3px solid var(--glow);
+}
+
+
+/* =====================================================================
+   7) الأزرار
+   ===================================================================== */
+
+/* الزر الزجاجي الأساسي (عرض القوانين / رجوع) */
+.btn {
+  display: inline-flex;
+  align-items: center;
+  gap: 8px;
+  padding: 11px 26px;
+  border-radius: 999px;
+  font-family: var(--font-title);
+  font-weight: 700;
+  font-size: 15px;
+  color: var(--heading);
+  text-decoration: none;
+  cursor: pointer;
+  background: var(--glass);
+  border: 1px solid rgba(200, 214, 229, .35); /* حدود فضية رفيعة */
+  backdrop-filter: blur(8px);
+  -webkit-backdrop-filter: blur(8px);
+  transition: all .3s ease;
+}
+
+.btn:hover {
+  background: rgba(79, 195, 247, .14);
+  border-color: var(--glow);
+  color: #fff;
+  box-shadow: var(--shadow-glow);
+  transform: translateY(-2px);
+}
+
+.btn svg { width: 17px; height: 17px; fill: currentColor; }
+
+/* زر الرجوع أعلى صفحات الأقسام */
+.back-bar { padding-top: 22px; }
+
+/* زر الديسكورد الثابت أسفل الصفحة */
+.discord-fab {
+  position: fixed;
+  bottom: 24px;
+  left: 50%;
+  transform: translateX(-50%);
+  z-index: 50;
+  display: inline-flex;
+  align-items: center;
+  gap: 10px;
+  padding: 13px 30px;
+  border-radius: 999px;
+  font-family: var(--font-title);
+  font-weight: 800;
+  font-size: 15px;
+  color: #eaf7ff;
+  text-decoration: none;
+  background: linear-gradient(135deg, rgba(79, 195, 247, .18), rgba(13, 27, 51, .85));
+  border: 1px solid var(--border-strong);
+  box-shadow: var(--shadow), var(--shadow-glow);
+  backdrop-filter: blur(12px);
+  -webkit-backdrop-filter: blur(12px);
+  transition: all .3s ease;
+}
+
+.discord-fab:hover {
+  box-shadow: var(--shadow), var(--shadow-glow-lg);
+  border-color: var(--glow);
+  transform: translateX(-50%) translateY(-3px);
+}
+
+.discord-fab svg { width: 21px; height: 21px; fill: var(--glow-soft); }
+
+
+/* =====================================================================
+   8) التذييل
+   ===================================================================== */
+.site-footer {
+  text-align: center;
+  color: var(--text-dim);
+  font-size: 13px;
+  padding: 40px 0 10px;
+  border-top: 1px solid rgba(126, 203, 255, .1);
+  margin-top: 50px;
+}
+
+
+/* =====================================================================
+   9) التجاوب مع الشاشات الصغيرة
+   ===================================================================== */
+@media (max-width: 640px) {
+  body { padding-bottom: 100px; line-height: 1.8; }
+
+  .cards-grid { grid-template-columns: 1fr; gap: 20px; }
+
+  .card { padding: 26px 20px 22px; }
+  .card-sub { min-height: auto; }
+
+  .section-frame { padding: 26px 18px; margin: 26px auto 34px; }
+
+  .article { padding: 20px 2px; }
+
+  /* في الجوال: شارة الرقم فوق النص لتوفير المساحة */
+  .article-head { flex-direction: column; gap: 8px; }
+
+  /* الجداول تصبح صفوفًا رأسية بدل عمودين */
+  .pair { flex-direction: column; gap: 6px; }
+  .pair-key { min-width: auto; }
+
+  .group-title span { white-space: normal; padding: 4px 14px; }
+
+  .discord-fab { padding: 11px 22px; font-size: 14px; }
+}
+
+/* احترام تفضيل تقليل الحركة لدى المستخدم */
+@media (prefers-reduced-motion: reduce) {
+  * { animation: none !important; transition: none !important; }
+}
